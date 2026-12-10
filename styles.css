@@ -12,6 +12,7 @@
   --ok: #2f9e44;
   --bad: #d6336c;
   --t0: #e8562a; --t1: #3b82c4; --t2: #2f9e44; --t3: #9c5dc9; --t4: #d9822b;
+  --glass-bg: rgba(255,255,255,.55); --glass-edge: rgba(255,255,255,.7); --glass-hi: inset 0 1px 0 rgba(255,255,255,.8);
   --r: 16px;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --serif: "New York", "Iowan Old Style", Georgia, serif;
@@ -23,12 +24,14 @@
     --bg: #121316; --surface: #1c1d21; --sunk: #26272c; --text: #ececee; --muted: #9b9ea7; --line: #2e3035;
     --accent: #ff7a4d; --accent-ink: #121316; --accent-soft: #3a2219; --ok: #69db7c; --bad: #f783ac;
     --t0: #ff7a4d; --t1: #74b4f0; --t2: #69db7c; --t3: #c99af0; --t4: #ffb366;
+    --glass-bg: rgba(42,44,51,.5); --glass-edge: rgba(255,255,255,.12); --glass-hi: inset 0 1px 0 rgba(255,255,255,.14);
   }
 }
 :root[data-theme="dark"] {
   --bg: #121316; --surface: #1c1d21; --sunk: #26272c; --text: #ececee; --muted: #9b9ea7; --line: #2e3035;
   --accent: #ff7a4d; --accent-ink: #121316; --accent-soft: #3a2219; --ok: #69db7c; --bad: #f783ac;
   --t0: #ff7a4d; --t1: #74b4f0; --t2: #69db7c; --t3: #c99af0; --t4: #ffb366;
+  --glass-bg: rgba(42,44,51,.5); --glass-edge: rgba(255,255,255,.12); --glass-hi: inset 0 1px 0 rgba(255,255,255,.14);
 }
 
 * { box-sizing: border-box; }
@@ -287,3 +290,38 @@ details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   background: var(--text); color: var(--bg); padding: 12px 16px; border-radius: 14px; font-size: 14px; font-weight: 600;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Liquid-glass chrome (progressive enhancement) ----------
+   Applies only where the browser supports backdrop-filter. Everything above
+   stays the solid fallback, so unsupported browsers look exactly as before.
+   Glass is used on floating chrome only — never on reading surfaces (cards,
+   comments) — so scrolling long threads stays smooth. */
+@supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  .topbar {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: saturate(180%) blur(22px); backdrop-filter: saturate(180%) blur(22px);
+    border-bottom: 1px solid var(--glass-edge); box-shadow: var(--glass-hi);
+  }
+  .libswitch {
+    background: var(--glass-bg); border: 1px solid var(--glass-edge);
+    -webkit-backdrop-filter: saturate(170%) blur(18px); backdrop-filter: saturate(170%) blur(18px);
+    box-shadow: var(--glass-hi), 0 4px 14px rgba(0,0,0,.06);
+  }
+  .chips button:not([aria-pressed="true"]), .chip-toggle:not(.on) {
+    background: var(--glass-bg); border: 1px solid var(--glass-edge);
+    -webkit-backdrop-filter: saturate(170%) blur(16px); backdrop-filter: saturate(170%) blur(16px);
+    box-shadow: var(--glass-hi);
+  }
+  .swipe-actions button {
+    -webkit-backdrop-filter: saturate(140%) blur(8px); backdrop-filter: saturate(140%) blur(8px);
+  }
+  .swipe-actions .sw-read { background: color-mix(in srgb, var(--t1) 85%, transparent); }
+  .swipe-actions .sw-keep { background: color-mix(in srgb, var(--accent) 85%, transparent); }
+  .swipe-actions .sw-del  { background: color-mix(in srgb, var(--bad) 85%, transparent); }
+  .progress, #toast {
+    background: var(--glass-bg); color: var(--text); border: 1px solid var(--glass-edge);
+    -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px);
+    box-shadow: var(--glass-hi), 0 10px 30px rgba(0,0,0,.18);
+  }
+  .progress-bar { background: rgba(128,128,128,.3); }
+}
